@@ -71,7 +71,12 @@ left, right = st.columns(2)
 with left:
     st.subheader("월별 매출")
     monthly = filtered.groupby("월", as_index=False)["매출"].sum()
-    st.line_chart(monthly, x="월", y="매출", x_label="월", y_label="매출(원)")
+    if len(monthly) == 1:
+        # 한 달만 고르면 선을 그릴 수 없으니 막대로 보여 준다
+        monthly["월"] = monthly["월"].astype(str) + "월"   # 1 → "1월"
+        st.bar_chart(monthly, x="월", y="매출", x_label="월", y_label="매출(원)")
+    else:
+        st.line_chart(monthly, x="월", y="매출", x_label="월", y_label="매출(원)")
 with right:
     st.subheader("지역별 매출")
     by_region = filtered.groupby("지역", as_index=False)["매출"].sum()
@@ -82,7 +87,7 @@ st.subheader("매출 상위 10개 상품")
 top10 = (filtered.groupby("상품", as_index=False)["매출"].sum()
          .sort_values("매출", ascending=False).head(10))
 st.bar_chart(top10, x="상품", y="매출", horizontal=True, sort="-매출",
-             x_label="매출(원)", y_label="")
+             x_label="", y_label="매출(원)")
 
 # 5. 원본 표 (접어 두기)
 with st.expander("데이터 보기"):
